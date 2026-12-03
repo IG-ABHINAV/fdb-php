@@ -77,7 +77,8 @@ command on Linux x86_64, `brew install` on macOS) when a tool is missing or olde
   Each default is the matching container port from `.env`.
   `bin/worktree.sh` writes free ports to `.env.worktree`; load it with
   `set -a && . ./.env.worktree && set +a`. `bin/worktree-teardown.sh` stops the stack of the
-  worktree. `bin/worktree-setup.sh` only runs `composer install`; it does not start FoundationDB.
+  worktree (with `.env` and `.env.worktree`) and fails if Compose cannot stop it.
+  `bin/worktree-setup.sh` only runs `composer install`; it does not start FoundationDB.
 - `bin/host-cluster-file.sh` prints the host-side cluster file
   (`127.0.0.1:<mapped port>`) from those same values for host-side test runs.
 - **Worktrees:** the published ports in `.env.worktree` are non-default, and the host cannot use

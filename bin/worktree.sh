@@ -82,9 +82,10 @@ done
 project="$(tr '[:upper:]' '[:lower:]' <<<"$repo-issue-$issue" | tr -c 'a-z0-9\n' '-')"
 {
   echo "COMPOSE_PROJECT_NAME=$project"
-  # Every ${NAME_PORT:-1234} in a compose file gets a free host port here.
+  # Every ${NAME_PORT:-1234} or ${NAME_PORT:-${OTHER}} in a compose file gets a
+  # free host port here (the second form takes its default from .env).
   # grep exits 1 when there is no compose file; that is fine.
-  { grep -rhoE '\$\{[A-Z0-9_]*PORT[A-Z0-9_]*:-[0-9]+\}' --include='*compose*.y*ml' . 2>/dev/null || true; } \
+  { grep -rhoE '\$\{[A-Z0-9_]*PORT[A-Z0-9_]*:-([0-9]+|\$\{[A-Z0-9_]+\})\}' --include='*compose*.y*ml' . 2>/dev/null || true; } \
     | sed -E 's/^\$\{([A-Z0-9_]+):-.*/\1/' | sort -u | while read -r name; do
       port="$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1])')"
       echo "$name=$port"
@@ -94,7 +95,11 @@ project="$(tr '[:upper:]' '[:lower:]' <<<"$repo-issue-$issue" | tr -c 'a-z0-9\n'
   echo "HOST_GID=$(id -g)"
 } >.env.worktree
 
-export COMPOSE_PROJECT_NAME="$project" COMPOSE_ENV_FILES=.env.worktree
+# Compose reads only the listed files, so list the committed .env (container
+# ports) before .env.worktree (host ports, project name).
+env_files=.env.worktree
+if [[ -f .env ]]; then env_files=".env,$env_files"; fi
+export COMPOSE_PROJECT_NAME="$project" COMPOSE_ENV_FILES="$env_files"
 if [[ -x bin/worktree-setup.sh ]]; then
   bin/worktree-setup.sh
 fi
