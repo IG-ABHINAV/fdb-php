@@ -16,12 +16,12 @@ fi
 
 # Load the defaults without overriding exported values; this matches Docker
 # Compose's precedence (the shell environment wins over .env).
-while IFS='=' read -r name value; do
-    [[ $name =~ ^[A-Z0-9_]+$ ]] || continue
-    if [ -z "${!name+set}" ]; then
-        export "$name=$value"
-    fi
-done < .env
+set -a
+# shellcheck source=/dev/null
+[ -f .env ] && . ./.env
+# shellcheck source=/dev/null
+[ -f .env.worktree ] && . ./.env.worktree
+set +a
 
 printf 'docker:docker@127.0.0.1:%s,127.0.0.1:%s,127.0.0.1:%s\n' \
     "${FDB_COORD_1_PORT:-$FDB_COORD_1_CONTAINER_PORT}" \
