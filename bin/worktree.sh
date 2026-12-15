@@ -82,9 +82,12 @@ done
 project="$(tr '[:upper:]' '[:lower:]' <<<"$repo-issue-$issue" | tr -c 'a-z0-9\n' '-')"
 {
   echo "COMPOSE_PROJECT_NAME=$project"
-  # Every ${NAME_PORT:-1234} in a compose file gets a free host port here.
+  # Every ${NAME_PORT:-...} host-port override in a compose file gets a free
+  # host port here. The default may be a literal (${NAME_PORT:-4500}) or a
+  # nested variable (${NAME_PORT:-${NAME_CONTAINER_PORT}}); both forms count,
+  # a bare ${NAME_CONTAINER_PORT} without :- does not.
   # grep exits 1 when there is no compose file; that is fine.
-  { grep -rhoE '\$\{[A-Z0-9_]*PORT[A-Z0-9_]*:-[0-9]+\}' --include='*compose*.y*ml' . 2>/dev/null || true; } \
+  { grep -rhoE '\$\{[A-Z0-9_]*PORT[A-Z0-9_]*:-' --include='*compose*.y*ml' . 2>/dev/null || true; } \
     | sed -E 's/^\$\{([A-Z0-9_]+):-.*/\1/' | sort -u | while read -r name; do
       port="$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1])')"
       echo "$name=$port"

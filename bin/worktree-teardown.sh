@@ -7,10 +7,17 @@ cd "$(git rev-parse --show-toplevel)"
 
 if [[ -f .env.worktree ]]; then
   set -a
+  # The committed .env holds the container ports Compose needs; .env.worktree
+  # (loaded second) overrides the host ports for this worktree.
+  if [[ -f .env ]]; then
+    # shellcheck disable=SC1091
+    . ./.env
+  fi
   # shellcheck disable=SC1091
   . ./.env.worktree
   set +a
-  export COMPOSE_ENV_FILES="$PWD/.env.worktree"
+  # bin/worktree-done.sh may already list both files; keep its choice.
+  export COMPOSE_ENV_FILES="${COMPOSE_ENV_FILES:-$PWD/.env.worktree}"
 else
   echo "COMPOSE_ENV_FILES is missing (.env.worktree not found); refusing to stop the worktree stack." >&2
   exit 1
