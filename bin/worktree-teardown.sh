@@ -17,7 +17,7 @@ if [[ -f .env.worktree ]]; then
   . ./.env.worktree
   set +a
   # bin/worktree-done.sh may already list both files; keep its choice.
-  export COMPOSE_ENV_FILES="${COMPOSE_ENV_FILES:-$PWD/.env.worktree}"
+  export COMPOSE_ENV_FILES="${COMPOSE_ENV_FILES:-$PWD/.env,$PWD/.env.worktree}"
 else
   echo "COMPOSE_ENV_FILES is missing (.env.worktree not found); refusing to stop the worktree stack." >&2
   exit 1

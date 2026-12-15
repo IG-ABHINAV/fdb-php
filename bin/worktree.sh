@@ -99,7 +99,7 @@ project="$(tr '[:upper:]' '[:lower:]' <<<"$repo-issue-$issue" | tr -c 'a-z0-9\n'
 
 # Compose reads .env first and then .env.worktree; export both for scripts and
 # commands that invoke Compose from this worktree.
-export COMPOSE_PROJECT_NAME="$project" COMPOSE_ENV_FILES="$PWD/.env.worktree"
+export COMPOSE_PROJECT_NAME="$project" COMPOSE_ENV_FILES="$PWD/.env,$PWD/.env.worktree"
 if [[ -x bin/worktree-setup.sh ]]; then
   bin/worktree-setup.sh
 fi
